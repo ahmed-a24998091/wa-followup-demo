@@ -157,7 +157,7 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, p.get("hub.challenge", [""])[0])
             return self._send(403, "forbidden")
         if u.path in ("/tick", "/report"):
-            if not CRON_KEY or p.get("key", [""])[0] != CRON_KEY: return self._send(403, "forbidden")
+            if not CRON_KEY or (p.get("key", [""])[0] != CRON_KEY and self.headers.get("X-Cron-Key", "") != CRON_KEY): return self._send(403, "forbidden")
             return self._send(200, json.dumps(tick()) if u.path == "/tick" else report())
         self._send(404, "not found")
     def do_POST(self):
